@@ -1,0 +1,27 @@
+{
+  "providers": {
+    "shopify-anthropic": {
+      "baseUrl": "https://proxy.shopify.ai/apis/anthropic",
+      "api": "anthropic-messages",
+      "apiKey": "SHOPIFY_AI_TOKEN",
+      "headers": {
+        "Authorization": "!printf 'Bearer %s' \"$SHOPIFY_AI_TOKEN\""
+      },
+      "compat": {
+        "supportsEagerToolInputStreaming": false,
+        "supportsLongCacheRetention": true
+      },
+      "models": [
+        {
+          "id": "anthropic:claude-opus-4-7",
+          "name": "Claude Opus 4.7 via Shopify Proxy",
+          "reasoning": true,
+          "input": ["text", "image"],
+          "contextWindow": 1000000,
+          "maxTokens": 128000,
+          "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }
+        }
+      ]
+    }
+  }
+}

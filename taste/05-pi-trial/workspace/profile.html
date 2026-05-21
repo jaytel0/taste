@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Profile</title>
+<style>
+  :root {
+    --canvas: #F4F4F2;
+    --surface: #FFFFFF;
+    --panel: #EEEEEC;
+    --line: #E6E6E3;
+    --ink: #121212;
+    --ink-2: #1A1A1A;
+    --mute: #8A8A86;
+    --mute-2: #A6A6A2;
+    --accent: #2F5D3A;
+    --accent-tint: #E6ECE3;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--canvas);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 40px 32px 96px;
+  }
+
+  /* Top chrome */
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 56px;
+  }
+  .top .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  .top .menu {
+    display: flex;
+    gap: 22px;
+    font-size: 13px;
+    color: var(--mute);
+  }
+  .top .menu .active { color: var(--ink); font-weight: 500; }
+
+  /* Hero */
+  .hero {
+    background: var(--surface);
+    border-radius: 32px;
+    padding: 40px;
+    box-shadow: 0 24px 60px rgba(20, 20, 20, 0.05);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 28px;
+  }
+  .avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #DCDED8 0%, #C7CAC3 100%);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .avatar::after {
+    content: "";
+    position: absolute;
+    inset: auto -2px -2px auto;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid var(--surface);
+  }
+  .ident .name {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0 0 6px;
+  }
+  .ident .handle {
+    font-size: 13px;
+    color: var(--mute);
+    margin: 0 0 14px;
+  }
+  .ident .meta {
+    display: flex;
+    gap: 28px;
+    font-size: 13px;
+    color: var(--mute);
+  }
+  .ident .meta b {
+    display: block;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 2px;
+  }
+  .hero-action {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    background: var(--panel);
+    color: var(--ink);
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .pill.dark {
+    background: var(--ink);
+    color: #FAFAF8;
+  }
+  .pill .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* Section title row */
+  .row-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 48px 4px 18px;
+  }
+  .row-head h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.005em;
+  }
+  .row-head .small {
+    font-size: 12px;
+    color: var(--mute);
+  }
+
+  /* Orders */
+  .orders {
+    background: var(--surface);
+    border-radius: 28px;
+    padding: 8px 4px;
+    box-shadow: 0 18px 50px rgba(20, 20, 20, 0.04);
+  }
+  .order {
+    display: grid;
+    grid-template-columns: 56px 1fr auto auto;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 28px;
+  }
+  .order + .order { border-top: 1px solid var(--line); margin-left: 28px; }
+  .order + .order { padding-left: 0; }
+  .order + .order .thumb { margin-left: 0; }
+  /* Simpler: rebuild without that complexity */
+  .orders .order { padding: 18px 28px; }
+  .orders .order + .order {
+    border-top: 1px solid var(--line);
+  }
+  .thumb {
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    background: var(--panel);
+  }
+  .thumb.t2 { background: #E4E2DC; }
+  .thumb.t3 { background: #E9EAE7; }
+  .thumb.t4 { background: #DDE0DA; }
+  .order .title {
+    font-size: 15px;
+    font-weight: 500;
+    margin: 0 0 3px;
+  }
+  .order .sub {
+    font-size: 12.5px;
+    color: var(--mute);
+    margin: 0;
+  }
+  .order .price {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .status {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mute);
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--panel);
+  }
+  .status.live {
+    background: var(--accent-tint);
+    color: var(--accent);
+  }
+
+  /* Two column grid */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 24px;
+    margin-top: 8px;
+  }
+
+  /* Saved items */
+  .saved {
+    background: var(--surface);
+    border-radius: 28px;
+    padding: 24px;
+    box-shadow: 0 18px 50px rgba(20, 20, 20, 0.04);
+  }
+  .saved-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .saved-card {
+    border-radius: 18px;
+    padding: 12px;
+    background: var(--canvas);
+  }
+  .saved-card .media {
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
+    background: #E4E5E1;
+    margin-bottom: 12px;
+  }
+  .saved-card:nth-child(2) .media { background: #D9DCD5; }
+  .saved-card:nth-child(3) .media { background: #ECEDE9; }
+  .saved-card:nth-child(4) .media { background: #E8E6DF; }
+  .saved-card:nth-child(5) .media { background: #DEE1DB; }
+  .saved-card:nth-child(6) .media { background: #E2E2DD; }
+  .saved-card .title {
+    font-size: 13px;
+    margin: 0 0 2px;
+    font-weight: 500;
+  }
+  .saved-card .price {
+    font-size: 12px;
+    color: var(--mute);
+    margin: 0;
+  }
+
+  /* Brands */
+  .brands {
+    background: var(--surface);
+    border-radius: 28px;
+    padding: 24px 4px;
+    box-shadow: 0 18px 50px rgba(20, 20, 20, 0.04);
+  }
+  .brand {
+    display: grid;
+    grid-template-columns: 40px 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 24px;
+  }
+  .brand + .brand { border-top: 1px solid var(--line); }
+  .brand .mark {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--panel);
+  }
+  .brand .name {
+    font-size: 14px;
+    font-weight: 500;
+    margin: 0 0 2px;
+  }
+  .brand .sub {
+    font-size: 12px;
+    color: var(--mute);
+    margin: 0;
+  }
+  .brand .follow {
+    font-size: 12px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--ink);
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .brand .follow.active {
+    background: var(--accent-tint);
+    color: var(--accent);
+  }
+
+  /* Responsive */
+  @media (max-width: 820px) {
+    .shell { padding: 24px 18px 80px; }
+    .top { margin-bottom: 28px; }
+    .top .menu { gap: 16px; }
+    .hero {
+      grid-template-columns: auto 1fr;
+      padding: 24px;
+      gap: 18px;
+    }
+    .hero-action {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+    .ident .meta { gap: 22px; }
+    .two-col { grid-template-columns: 1fr; }
+    .saved-grid { grid-template-columns: repeat(3, 1fr); }
+    .order { grid-template-columns: 48px 1fr auto; }
+    .order .status { display: none; }
+    .order { gap: 14px; }
+  }
+  @media (max-width: 480px) {
+    .ident .name { font-size: 22px; }
+    .avatar { width: 72px; height: 72px; }
+    .saved-grid { grid-template-columns: repeat(2, 1fr); }
+    .top .menu .hide-sm { display: none; }
+    .order { padding: 16px 18px; }
+    .brand { padding: 14px 18px; }
+  }
+</style>
+</head>
+<body>
+  <div class="shell">
+
+    <header class="top">
+      <div class="eyebrow">Profile</div>
+      <nav class="menu">
+        <span class="hide-sm">Shop</span>
+        <span class="hide-sm">Inbox</span>
+        <span class="active">Account</span>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="avatar" aria-hidden="true"></div>
+      <div class="ident">
+        <h1 class="name">Maren Holloway</h1>
+        <p class="handle">@marenh · Member since 2021</p>
+        <div class="meta">
+          <div><b>34</b>Orders</div>
+          <div><b>128</b>Saved</div>
+          <div><b>12</b>Brands</div>
+        </div>
+      </div>
+      <div class="hero-action">
+        <button class="pill"><span class="dot"></span>Active</button>
+        <button class="pill dark">Edit profile</button>
+      </div>
+    </section>
+
+    <div class="row-head">
+      <h2>Recent orders</h2>
+      <span class="small">View all</span>
+    </div>
+
+    <section class="orders" aria-label="Orders">
+      <div class="order">
+        <div class="thumb"></div>
+        <div>
+          <p class="title">Order #A-2841</p>
+          <p class="sub">2 items · placed Mar 4</p>
+        </div>
+        <div class="price">$148.00</div>
+        <div class="status live">In transit</div>
+      </div>
+      <div class="order">
+        <div class="thumb t2"></div>
+        <div>
+          <p class="title">Order #A-2790</p>
+          <p class="sub">1 item · placed Feb 22</p>
+        </div>
+        <div class="price">$62.00</div>
+        <div class="status">Delivered</div>
+      </div>
+      <div class="order">
+        <div class="thumb t3"></div>
+        <div>
+          <p class="title">Order #A-2715</p>
+          <p class="sub">4 items · placed Feb 9</p>
+        </div>
+        <div class="price">$312.40</div>
+        <div class="status">Delivered</div>
+      </div>
+      <div class="order">
+        <div class="thumb t4"></div>
+        <div>
+          <p class="title">Order #A-2654</p>
+          <p class="sub">1 item · placed Jan 30</p>
+        </div>
+        <div class="price">$48.00</div>
+        <div class="status">Returned</div>
+      </div>
+    </section>
+
+    <div class="two-col">
+      <div>
+        <div class="row-head">
+          <h2>Saved items</h2>
+          <span class="small">128 total</span>
+        </div>
+        <section class="saved" aria-label="Saved items">
+          <div class="saved-grid">
+            <div class="saved-card">
+              <div class="media"></div>
+              <p class="title">Item label</p>
+              <p class="price">$42.00</p>
+            </div>
+            <div class="saved-card">
+              <div class="media"></div>
+              <p class="title">Item label</p>
+              <p class="price">$88.00</p>
+            </div>
+            <div class="saved-card">
+              <div class="media"></div>
+              <p class="title">Item label</p>
+              <p class="price">$24.00</p>
+            </div>
+            <div class="saved-card">
+              <div class="media"></div>
+              <p class="title">Item label</p>
+              <p class="price">$120.00</p>
+            </div>
+            <div class="saved-card">
+              <div class="media"></div>
+              <p class="title">Item label</p>
+              <p class="price">$36.00</p>
+            </div>
+            <div class="saved-card">
+              <div class="media"></div>
+              <p class="title">Item label</p>
+              <p class="price">$54.00</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <div class="row-head">
+          <h2>Brands you follow</h2>
+          <span class="small">12</span>
+        </div>
+        <section class="brands" aria-label="Brands">
+          <div class="brand">
+            <div class="mark"></div>
+            <div>
+              <p class="name">Northfield Supply</p>
+              <p class="sub">Followed since 2022</p>
+            </div>
+            <button class="follow active">Following</button>
+          </div>
+          <div class="brand">
+            <div class="mark"></div>
+            <div>
+              <p class="name">Atelier Foundry</p>
+              <p class="sub">3 new this week</p>
+            </div>
+            <button class="follow active">Following</button>
+          </div>
+          <div class="brand">
+            <div class="mark"></div>
+            <div>
+              <p class="name">Harbor Goods</p>
+              <p class="sub">Followed since 2023</p>
+            </div>
+            <button class="follow active">Following</button>
+          </div>
+          <div class="brand">
+            <div class="mark"></div>
+            <div>
+              <p class="name">Field & Form</p>
+              <p class="sub">1 new this week</p>
+            </div>
+            <button class="follow active">Following</button>
+          </div>
+          <div class="brand">
+            <div class="mark"></div>
+            <div>
+              <p class="name">Quiet Studio</p>
+              <p class="sub">Followed since 2021</p>
+            </div>
+            <button class="follow active">Following</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    document.querySelectorAll('.follow').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const on = btn.classList.toggle('active');
+        btn.textContent = on ? 'Following' : 'Follow';
+      });
+    });
+  </script>
+</body>
+</html>
